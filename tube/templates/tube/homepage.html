@@ -11,6 +11,16 @@
         {% csrf_token %}
         <button type="submit">logout</button>
     </form>
-<h1>hello</h1>
+    <h1>hello</h1>
+    <a href="{% url 'upload' %}">Upload video</a>
+    {% for video in videos %}
+        <a href="{% url 'watch' video.pk %}">
+            <img src="{{ video.thumbnail.url }}" width="320" alt="">
+            <h3>{{ video.title }}</h3>
+        </a>
+        <p>{{ video.uploader }} . {{video.views}} views . {{ video.uploaded_at|timesince }} ago</p>
+    {% empty %}
+        <p>No video yet</p>
+    {% endfor %}
 </body>
 </html>
