@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>watch {{ video.title }}</title>
+</head>
+<body>
+    <video src="{{ video.video.url }}" poster="{{ video.thumbnail.url }}" controls width="720"></video>
+    <h1>{{ video.title }}</h1>
+    <p>{{ video.uploader }} · {{ video.views }} views · {{ video.uploaded_at|date:"M d, Y" }}</p>
+    <p>{{ video.description|linebreaks }}</p>
+
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'react' video.pk %}">
+        {% csrf_token %}
+        <button name="value" value="1">Like {{ likes }}</button>
+        <button name="value" value="-1">Dislike {{ dislikes }}</button>
+    </form>
+    <form method="post" action="{% url 'add_comment' video.pk %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Comment</button>
+    </form>
+    {% else %}
+    <p>{{ likes }} likes · {{ dislikes }} dislikes. <a href="{% url 'login' %}">Log in</a> to react or comment.</p>
+    {% endif %}
+
+    {% for c in comments %}
+        <p><strong>{{ c.user }}</strong>: {{ c.text }}</p>
+    {% endfor %}
+</body>
+</html>
