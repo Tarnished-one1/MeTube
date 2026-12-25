@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div>
+  {% if user.is_authenticated %}
+    <details>
+      <summary><strong>@{{ comment.user.username }}</strong> (reply)</summary>
+      <form method="post" action="{% url 'add_comment' video.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="parent" value="{{ comment.pk }}">
+        <textarea name="text" maxlength="1000" required>@{{ comment.user.username }} </textarea>
+        <button type="submit">Reply</button>
+      </form>
+    </details>
+  {% else %}
+    <strong>@{{ comment.user.username }}</strong>
+  {% endif %}
+
+  <p>{{ comment.text }}</p>
+
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'react_comment' comment.pk %}">
+        {% csrf_token %}
+        <button name="value" value="1">Like {{ comment.likes }}</button>
+        <button name="value" value="-1">Dislike {{ comment.dislikes }}</button>
+    </form>
+    {% endif %}
+
+  <div style="margin-left: 24px">
+    {% for child in comment.children %}
+      {% include "tube/comment.html" with comment=child %}
+    {% endfor %}
+  </div>
+</div>
+</body>
+</html>

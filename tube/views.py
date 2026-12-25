@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from django.db.models import F
 from django.http import HttpResponseBadRequest
 from .forms import VideoForm, CommentForm
-from .models import Video, Reaction
+from .models import Video, Reaction, Comment, CommentReaction
 
 
 def signup(request):
@@ -18,7 +18,7 @@ def signup(request):
             return redirect('home')
     else:
         form = UserCreationForm()
-        return render(request, 'registration/register.html', {"form": form})
+    return render(request, 'registration/register.html', {"form": form})
 
 
 @login_required
@@ -46,11 +46,22 @@ def watch(request, pk):
     video = get_object_or_404(Video, pk=pk)
     Video.objects.filter(pk=pk).update(views=F('views') + 1)
     video.refresh_from_db(fields=['views'])
+    comments = list(video.comments.select_related('user').order_by('created_at'))
+    by_id = {c.pk: c for c in comments}
+    roots = []
+    for c in comments:
+        c.children = []
+    for c in comments:
+        if c.parent_id:
+            by_id[c.parent_id].children.append(c)
+        else:
+            roots.append(c)
+
     return render(request, 'tube/watch.html', {
         'video': video,
         'likes': video.reactions.filter(value=Reaction.LIKE).count(),
         'dislike': video.reactions.filter(value=Reaction.DISLIKE).count(),
-        'comments': video.comments.select_related('user'),
+        'roots': roots,
         'form': CommentForm(),
     })
 
@@ -79,10 +90,35 @@ def react(request, pk):
 def add_comment(request, pk):
     video = get_object_or_404(Video, pk=pk)
     form = CommentForm(request.POST)
+
+    parent_id = request.POST.get('parent')
+
     if form.is_valid():
         comment = form.save(commit=False)
         comment.user = request.user
         comment.video = video
+
+        if parent_id:
+            comment.parent = get_object_or_404(Comment, pk=parent_id, video=video)
         comment.save()
+
     return redirect('watch', pk=pk)
 
+
+@login_required
+@require_POST
+def react_comment(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+    if request.POST.get('value') not in ('1', '-1'):
+        return HttpResponseBadRequest()
+    value = int(request.POST['value'])
+
+    reaction, created = CommentReaction.objects.get_or_create(
+        user=request.user, comment=comment, defaults={'value': value})
+    if not created:
+        if reaction.value == value:
+            reaction.delete()
+        else:
+            reaction.value = value
+            reaction.save()
+    return redirect('watch', pk=comment.video_id)
