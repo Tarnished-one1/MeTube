@@ -26,8 +26,10 @@
     <p>{{ likes }} likes · {{ dislikes }} dislikes. <a href="{% url 'login' %}">Log in</a> to react or comment.</p>
     {% endif %}
 
-    {% for c in comments %}
-        <p><strong>{{ c.user }}</strong>: {{ c.text }}</p>
+    {% for comment in roots %}
+    {% include "tube/comment.html" %}
+    {% empty %}
+        <p>No comments yet.</p>
     {% endfor %}
 </body>
 </html>
