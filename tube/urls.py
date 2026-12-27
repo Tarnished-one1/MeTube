@@ -11,4 +11,6 @@ urlpatterns = [
     path('comment/<int:pk>/react/', views.react_comment, name='react_comment'),
     path('video-edit/<int:pk>/', views.edit_video, name='edit-video'),
     path('delete-video/<int:pk>/', views.delete_video, name='delete-video'),
+    path('comment-edit/<int:pk>/', views.edit_comment, name='edit-comment'),
+    path('comment-delete/<int:pk>/', views.delete_comment, name='delete_comment'),
 ]

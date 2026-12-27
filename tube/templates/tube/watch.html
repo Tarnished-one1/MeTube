@@ -16,7 +16,7 @@
     <form method="post" action="{% url 'react' video.pk %}">
         {% csrf_token %}
         <button name="value" value="1">Like {{ likes }}</button>
-        <button name="value" value="-1">Dislike {{ dislikes }}</button>
+        <button name="value" value="-1">Dislike {{ dislike }}</button>
     </form>
     <form method="post" action="{% url 'add_comment' video.pk %}">
         {% csrf_token %}
@@ -26,11 +26,27 @@
     {% else %}
     <p>{{ likes }} likes · {{ dislikes }} dislikes. <a href="{% url 'login' %}">Log in</a> to react or comment.</p>
     {% endif %}
-
     {% for comment in roots %}
-    {% include "tube/comment.html" %}
+    {% include "tube/comment.html" with comment=comment %}
     {% empty %}
         <p>No comments yet.</p>
     {% endfor %}
+
+    <script>
+    document.addEventListener('click', function (e) {
+        const c = e.target.closest('.comment');
+        if (!c) return;
+        if (e.target.classList.contains('edit-btn')) {
+            c.querySelector('.comment-text').style.display = 'none';
+            c.querySelector('.edit-form').style.display = 'block';
+            e.target.style.display = 'none';
+        }
+        if (e.target.classList.contains('cancel-edit')) {
+            c.querySelector('.comment-text').style.display = 'block';
+            c.querySelector('.edit-form').style.display = 'none';
+            c.querySelector('.edit-btn').style.display = 'inline-block';
+        }
+    });
+    </script>
 </body>
 </html>

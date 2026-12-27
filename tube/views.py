@@ -141,6 +141,39 @@ def add_comment(request, pk):
 
 
 @login_required
+def edit_comment(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+    if comment.user != request.user:
+        messages.error(request, "not your comment you cannot edit someone else property")
+        return redirect('watch', pk=comment.video_id)
+    
+    if request.method == 'POST':
+        form = CommentForm(request.POST, instance=comment)
+        if form.is_valid():
+            form.save()
+        return redirect('watch', pk=comment.video_id)
+
+    return redirect('watch', pk=comment.video_id)
+
+
+@login_required
+def delete_comment(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+
+    if comment.user != request.user:
+        messages.error(request, "trying to delete someone else property is against the terms of this platform")
+        return redirect('watch', pk=comment.video_id)
+
+    if request.method == 'POST':
+        video_id = comment.video_id     
+        comment.delete()
+        return redirect('watch', pk=video_id)
+
+    return redirect('watch', pk=comment.video_id)
+
+
+
+@login_required
 @require_POST
 def react_comment(request, pk):
     comment = get_object_or_404(Comment, pk=pk)
