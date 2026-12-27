@@ -1,41 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <div>
-  {% if user.is_authenticated %}
-    <details>
-      <summary><strong>@{{ comment.user.username }}</strong> (reply)</summary>
-      <form method="post" action="{% url 'add_comment' video.pk %}">
-        {% csrf_token %}
-        <input type="hidden" name="parent" value="{{ comment.pk }}">
-        <textarea name="text" maxlength="1000" required>@{{ comment.user.username }} </textarea>
-        <button type="submit">Reply</button>
-      </form>
-    </details>
-  {% else %}
+<div class="comment" id="comment-{{ comment.pk }}">
     <strong>@{{ comment.user.username }}</strong>
-  {% endif %}
 
-  <p>{{ comment.text }}</p>
+    <p class="comment-text">{{ comment.text }}</p>
 
-  {% if user.is_authenticated %}
-    <form method="post" action="{% url 'react_comment' comment.pk %}">
-        {% csrf_token %}
-        <button name="value" value="1">Like {{ comment.likes }}</button>
-        <button name="value" value="-1">Dislike {{ comment.dislikes }}</button>
-    </form>
+    {% if user == comment.user %}
+        <form class="edit-form" method="post"
+              action="{% url 'edit-comment' comment.pk %}"
+              style="display:none;">
+            {% csrf_token %}
+            <textarea name="text" rows="3" style="width:100%">{{ comment.text }}</textarea>
+            <button type="submit">Save</button>
+            <button type="button" class="cancel-edit">Cancel</button>
+        </form>
+        <button type="button" class="edit-btn">Edit</button>
+
+        <form class="delete-form" method="post"
+              action="{% url 'delete_comment' comment.pk %}"
+              style="display:inline;"
+              onsubmit="return confirm('Delete this comment?');">
+            {% csrf_token %}
+            <button type="submit" class="delete-btn">Delete</button>
+        </form>
     {% endif %}
 
-  <div style="margin-left: 24px">
-    {% for child in comment.children %}
-      {% include "tube/comment.html" with comment=child %}
-    {% endfor %}
-  </div>
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'react_comment' comment.pk %}">
+            {% csrf_token %}
+            <button name="value" value="1">Like {{ comment.likes_count }}</button>
+            <button name="value" value="-1">Dislike {{ comment.dislikes_count }}</button>
+        </form>
+
+        <details>
+            <summary>Reply</summary>
+            <form method="post" action="{% url 'add_comment' video.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="parent" value="{{ comment.pk }}">
+                <textarea name="text" maxlength="1000" required>@{{ comment.user.username }} </textarea>
+                <button type="submit">Reply</button>
+            </form>
+        </details>
+    {% endif %}
+
+    {% if comment.children %}
+        <div class="replies" style="margin-left: 24px;">
+            {% for child in comment.children %}
+                {% include "tube/comment.html" with comment=child %}
+            {% endfor %}
+        </div>
+    {% endif %}
 </div>
-</body>
-</html>

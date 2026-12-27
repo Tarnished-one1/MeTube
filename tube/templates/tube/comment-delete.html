@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>video-delete</title>
+</head>
+<body>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button class="danger" type="submit">delete Video</button>
+            <a class="button secondary" href="{% url 'home' %}">Cancel Delete protocol</a>
+        </div>
+    </form>
+</body>
+</html>
