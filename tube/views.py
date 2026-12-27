@@ -7,6 +7,7 @@ from django.db.models import F
 from django.http import HttpResponseBadRequest
 from .forms import VideoForm, CommentForm
 from .models import Video, Reaction, Comment, CommentReaction
+from django.contrib import messages
 
 
 def signup(request):
@@ -41,6 +42,40 @@ def upload(request):
         form = VideoForm()
     return render(request, 'tube/upload.html', {'form': form})
 
+
+@login_required
+def edit_video(request, pk):
+    video = get_object_or_404(Video, pk=pk)
+
+    if video.uploader != request.user:
+        messages.error(request, "not your video you cannot edit someone else property")
+        return redirect('home')
+    
+    if request.method == "POST":
+        form = VideoForm(request.POST, request.FILES, instance=video)
+        if form.is_valid():
+            video = form.save(commit=False)
+            video.save()
+            return redirect('watch', pk=video.pk)
+        else:
+            return redirect('home')
+    else:
+        form = VideoForm(instance=video)
+    return render(request, 'tube/video_edit.html', {"form": form})
+
+
+@login_required
+def delete_video(request, pk):
+    video = get_object_or_404(Video, pk=pk)
+    if video.uploader != request.user:
+        messages.error(request, "trying to delete someone else property is against the terms of this platform")
+        return redirect('home')
+
+    if request.method == 'POST':
+        video.delete()
+        return redirect('home')
+    else:
+        return render(request, 'tube/video-delete.html', {"video": video})
 
 def watch(request, pk):
     video = get_object_or_404(Video, pk=pk)
