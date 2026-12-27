@@ -6,6 +6,13 @@
     <title>Document</title>
 </head>
 <body>
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
     <p>{{ user.username }}</p>
     <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
@@ -18,6 +25,8 @@
             <img src="{{ video.thumbnail.url }}" width="320" alt="">
             <h3>{{ video.title }}</h3>
         </a>
+        <a href="{% url 'edit-video' video.pk %}">edit</a>
+        <a href="{% url 'delete-video' video.pk %}">delete</a>
         <p>{{ video.uploader }} . {{video.views}} views . {{ video.uploaded_at|timesince }} ago</p>
     {% empty %}
         <p>No video yet</p>
