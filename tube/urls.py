@@ -14,4 +14,5 @@ urlpatterns = [
     path('comment-edit/<int:pk>/', views.edit_comment, name='edit-comment'),
     path('comment-delete/<int:pk>/', views.delete_comment, name='delete_comment'),
     path('profile/<str:username>/', views.profile, name="profile"),
+    path('subscribe/<int:user_id>/', views.subscribe, name="subscribe")
 ]
