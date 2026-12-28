@@ -159,17 +159,23 @@ def edit_comment(request, pk):
 @login_required
 def delete_comment(request, pk):
     comment = get_object_or_404(Comment, pk=pk)
+    video_id = comment.video_id 
 
     if comment.user != request.user:
         messages.error(request, "trying to delete someone else property is against the terms of this platform")
-        return redirect('watch', pk=comment.video_id)
-
-    if request.method == 'POST':
-        video_id = comment.video_id     
-        comment.delete()
         return redirect('watch', pk=video_id)
 
-    return redirect('watch', pk=comment.video_id)
+    if request.method != 'POST':
+        return redirect('watch', pk=video_id)
+
+    if comment.replies.exists():
+        comment.deleted = 'True'
+        comment.text = ''
+        comment.save(update_fields=['deleted', 'text'])
+    else:
+        comment.delete()
+
+    return redirect('watch', pk=video_id)
 
 
 

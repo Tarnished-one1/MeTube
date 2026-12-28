@@ -1,9 +1,13 @@
 <div class="comment" id="comment-{{ comment.pk }}">
     <strong>@{{ comment.user.username }}</strong>
 
-    <p class="comment-text">{{ comment.text }}</p>
+    {% if comment.deleted %}
+        <p class="comment-text text-muted"><em>[deleted]</em></p>
+    {% else %}
+        <p class="comment-text">{{ comment.text }}</p>
+    {% endif %}
 
-    {% if user == comment.user %}
+    {% if user == comment.user and not comment.deleted %}
         <form class="edit-form" method="post"
               action="{% url 'edit-comment' comment.pk %}"
               style="display:none;">
@@ -30,15 +34,17 @@
             <button name="value" value="-1">Dislike {{ comment.dislikes_count }}</button>
         </form>
 
-        <details>
-            <summary>Reply</summary>
-            <form method="post" action="{% url 'add_comment' video.pk %}">
-                {% csrf_token %}
-                <input type="hidden" name="parent" value="{{ comment.pk }}">
-                <textarea name="text" maxlength="1000" required>@{{ comment.user.username }} </textarea>
-                <button type="submit">Reply</button>
-            </form>
-        </details>
+        {% if not comment.deleted %}
+            <details>
+                <summary>Reply</summary>
+                <form method="post" action="{% url 'add_comment' video.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent" value="{{ comment.pk }}">
+                    <textarea name="text" maxlength="1000" required>@{{ comment.user.username }} </textarea>
+                    <button type="submit">Reply</button>
+                </form>
+            </details>
+        {% endif %}
     {% endif %}
 
     {% if comment.children %}
