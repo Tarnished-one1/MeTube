@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>profile</title>
+</head>
+<body>
+    <a href="{% url 'home' %}">go back</a>
+    <h1>{{ profile_user.username }}</h1>
+
+    {% if profile_user.get_full_name %}
+        <p>{{ profile_user.get_full_name }}</p>
+    {% endif %}
+
+    <p>Total views: {{ total_views }}</p>
+
+    <h2>Videos ({{ videos|length }})</h2>
+    {% for video in videos %}
+        <div class="video-card">
+            <a href="{% url 'watch' video.pk %}">
+                <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}">
+                <h3>{{ video.title }}</h3>
+            </a>
+            <p>{{ video.views }} views</p>
+        </div>
+    {% empty %}
+        <p>No videos yet.</p>
+    {% endfor %}
+
+</body>
+</html>

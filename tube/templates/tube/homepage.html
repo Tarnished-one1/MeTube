@@ -14,6 +14,7 @@
     </ul>
     {% endif %}
     <p>{{ user.username }}</p>
+    <a href="{% url 'profile' user.username %}">profile</a>
     <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit">logout</button>

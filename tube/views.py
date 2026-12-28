@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import login
+from django.contrib.auth import login, get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.views.decorators.http import require_POST 
 from django.db.models import F
@@ -8,6 +8,7 @@ from django.http import HttpResponseBadRequest
 from .forms import VideoForm, CommentForm
 from .models import Video, Reaction, Comment, CommentReaction
 from django.contrib import messages
+from django.db.models import Sum
 
 
 def signup(request):
@@ -27,6 +28,15 @@ def home(request):
     user = request.user
     videos = Video.objects.all()
     return render(request, "tube/homepage.html", {"user": user, 'videos': videos})
+
+
+@login_required
+def profile(request, username):
+    User = get_user_model()
+    profile_user = get_object_or_404(User, username=username)
+    videos = Video.objects.filter(uploader=profile_user).order_by("-uploaded_at")
+    total_views = videos.aggregate(total_sum=Sum('views'))['total_sum'] or 0
+    return render(request, 'tube/profile.html', {"profile_user": profile_user, "videos": videos, "total_views": total_views})
 
 
 @login_required
