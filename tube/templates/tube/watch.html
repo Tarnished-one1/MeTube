@@ -11,6 +11,15 @@
     <h1>{{ video.title }}</h1>
     <p><a href="{% url 'profile' video.uploader.username %}">{{ video.uploader }}</a> · {{ video.views }} views · {{ video.uploaded_at|date:"M d, Y" }}</p>
     <p>{{ video.description|linebreaks }}</p>
+    {% if user != video.uploader %}
+        <form method="post" action="{% url 'subscribe' video.uploader.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit">
+                {% if is_subscribed %}Unsubscribe{% else %}Subscribe{% endif %}
+            </button>
+        </form>
+    {% endif %}
 
     {% if user.is_authenticated %}
     <form method="post" action="{% url 'react' video.pk %}">

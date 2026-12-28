@@ -6,9 +6,10 @@ from django.views.decorators.http import require_POST
 from django.db.models import F
 from django.http import HttpResponseBadRequest
 from .forms import VideoForm, CommentForm
-from .models import Video, Reaction, Comment, CommentReaction
+from .models import Video, Reaction, Comment, CommentReaction, Subscribtions
 from django.contrib import messages
 from django.db.models import Sum
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def signup(request):
@@ -36,7 +37,19 @@ def profile(request, username):
     profile_user = get_object_or_404(User, username=username)
     videos = Video.objects.filter(uploader=profile_user).order_by("-uploaded_at")
     total_views = videos.aggregate(total_sum=Sum('views'))['total_sum'] or 0
-    return render(request, 'tube/profile.html', {"profile_user": profile_user, "videos": videos, "total_views": total_views})
+    subscriber_count = profile_user.subscribers.count()
+    is_subscribed = ( Subscribtions.objects.filter(
+            subscriber=request.user,
+            channel=profile_user,
+        ).exists()
+    )
+    return render(
+        request, 'tube/profile.html', 
+        {"profile_user": profile_user, 
+         "videos": videos, "total_views": total_views, 
+         "subscriber_acount": subscriber_count, 
+         "is_subscribed": is_subscribed}
+    )
 
 
 @login_required
@@ -86,6 +99,7 @@ def delete_video(request, pk):
         return redirect('home')
     else:
         return render(request, 'tube/video-delete.html', {"video": video})
+    
 
 def watch(request, pk):
     video = get_object_or_404(Video, pk=pk)
@@ -102,11 +116,20 @@ def watch(request, pk):
         else:
             roots.append(c)
 
+    is_subscribed = (
+        request.user.is_authenticated
+        and Subscribtions.objects.filter(
+            subscriber=request.user,
+            channel=video.uploader,
+        ).exists()
+    )
+
     return render(request, 'tube/watch.html', {
         'video': video,
         'likes': video.reactions.filter(value=Reaction.LIKE).count(),
         'dislike': video.reactions.filter(value=Reaction.DISLIKE).count(),
         'roots': roots,
+        'is_subscribed': is_subscribed,
         'form': CommentForm(),
     })
 
@@ -128,6 +151,36 @@ def react(request, pk):
             reaction.value = value
             reaction.save()
     return redirect('watch', pk=pk)
+
+
+
+@login_required
+def subscribe(request, user_id):
+    channel_user = get_object_or_404(get_user_model(), pk=user_id)
+    next_url = request.POST.get('next') or request.GET.get('next')
+    
+    if request.method != 'POST':
+        return redirect('home')
+
+    if channel_user == request.user:
+        messages.error(request, "you cannot subscribe to yourself")
+        return redirect('profile', username=channel_user.username)
+
+    sub, created = Subscribtions.objects.get_or_create(
+        subscriber = request.user, channel = channel_user
+    )
+
+    if not created:
+        sub.delete()
+
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(next_url)
+
+    return redirect('profile', username=channel_user.username)
 
 
 @login_required
@@ -186,7 +239,6 @@ def delete_comment(request, pk):
         comment.delete()
 
     return redirect('watch', pk=video_id)
-
 
 
 @login_required

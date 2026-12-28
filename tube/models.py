@@ -17,6 +17,20 @@ class Users(models.Model):
         return self.title or f"Chat {self.pk}"
 
 
+class Subscribtions(models.Model):
+    subscriber = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='subscribtions')
+    channel = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='subscribers')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["subscriber", "channel"], name="one_subscriber_per_user_channel"),
+            models.CheckConstraint(condition=~models.Q(subscriber=models.F('channel')), name="no_self_subscription"),
+        ]
+
+
 class Video(models.Model):
     uploader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='video')
     title = models.CharField(max_length=100)
