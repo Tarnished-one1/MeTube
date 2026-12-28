@@ -9,7 +9,7 @@
     <a href="{% url 'home' %}">go back</a>
     <video src="{{ video.video.url }}" poster="{{ video.thumbnail.url }}" controls width="720"></video>
     <h1>{{ video.title }}</h1>
-    <p>{{ video.uploader }} · {{ video.views }} views · {{ video.uploaded_at|date:"M d, Y" }}</p>
+    <p><a href="{% url 'profile' video.uploader.username %}">{{ video.uploader }}</a> · {{ video.views }} views · {{ video.uploaded_at|date:"M d, Y" }}</p>
     <p>{{ video.description|linebreaks }}</p>
 
     {% if user.is_authenticated %}

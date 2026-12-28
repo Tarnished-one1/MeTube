@@ -13,4 +13,5 @@ urlpatterns = [
     path('delete-video/<int:pk>/', views.delete_video, name='delete-video'),
     path('comment-edit/<int:pk>/', views.edit_comment, name='edit-comment'),
     path('comment-delete/<int:pk>/', views.delete_comment, name='delete_comment'),
+    path('profile/<str:username>/', views.profile, name="profile"),
 ]
